@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript and use the repository revision or release tag to identify the reproduction materials."
+title: "Odd Pauli Dependencies and the Cost of Quantum Error Cancellation"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: "H.T"
+  - name: "ChatGPT (AI contributor)"
+  - name: "Gemini (AI contributor)"
+repository-code: "https://github.com/xwwzl42-stack/odd-pauli-dependencies"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Odd Pauli Dependencies and the Cost of Quantum Error Cancellation"
+  authors:
+    - family-names: "H.T"
+    - name: "ChatGPT (AI contributor)"
+    - name: "Gemini (AI contributor)"
+  year: 2026
+  url: "https://github.com/xwwzl42-stack/odd-pauli-dependencies"

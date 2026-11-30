@@ -1,0 +1,2 @@
+# Preserve distributed artifact bytes, including CSV line endings.
+* -text

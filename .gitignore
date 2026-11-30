@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.xdv
+*Notes.bib
+LOCAL_APPDATA_FONTCONFIG_CACHE/
+reproduction/graph_pec_v4.pdf
