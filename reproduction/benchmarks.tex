@@ -1,0 +1,50 @@
+\section{Heavy-hex benchmarks}
+\label{sec:heavy}
+
+We use the publicly archived \texttt{FakeSherbrooke} configuration of Qiskit IBM Runtime and the heavy-hex architecture of Ref.~\cite{chamberland,sherbrooke}. The full graph has 127 vertices and 144 undirected links. Two adjacent cells induce a 21-vertex, 22-edge patch. The bundle records the release commit, upstream checksum, and complete edge list. The couplings and coordinates come from this snapshot. All noise rates in this section are synthetic.
+
+\subsection{Uniform rates and finite-noise optimality bounds}
+
+In Fig.~\ref{fig:bounds}, the integrated rate is \(\tau=th=tw\). The exact patch costs use a \(2^{21}\)-point inverse Walsh transform. At \(\tau=0.05\), direct signed convolution of the 43 generator factors agrees with the normalized inverse coefficients to \(2\times10^{-14}\) in \(\ell_1\). The patch has an optimal normalized overhead of \(0.57849\) and a gain-guided block upper bound of \(0.63788\). The min-cut lower bound is \(0.13534\), the partition lower bound is \(0.40710\), and the parity witness gives \(0.56209\). Subtracting the unrounded values gives a gap of \(\PatchDecoderGap\). The quadratic curve has the correct small-\(\tau\) coefficient and is displayed separately.
+
+On the full layout, the gain-guided cap-eight upper bound is \(0.075955\) at \(\tau=0.05\). The dual parity witness yields \(0.021101\), versus \(2.04\times10^{-5}\) from minimum cut and \(\FullPartitionLower\) from partition removal (evaluated from the unseeded cap-\FullPartitionCap{} partition). The best displayed witness is more than a thousand times stronger than the min-cut bound at this rate. The interval is a certificate for the optimum of the model channel. The absolute independent factor at this point is \(3.46\times10^{23}\). At \(\tau=0.004\) the full-layout factor is \(76.4\) and the cap-eight upper bound reduces it by \(1.94\%\). For a smaller region the absolute factor is less restrictive. On the 21-qubit patch at \(\tau=0.05\), the independent, block, and optimal factors are about \(5432\), \(3465\), and \(3142\), respectively. These are overhead factors, which still multiply the precision-dependent shot requirements of the estimator.
+
+\begin{figure*}[t]
+ \includegraphics[width=\textwidth]{heavy_hex_bounds.pdf}
+ \caption{\label{fig:bounds}Uniform mixed dephasing on the heavy-hex layout. (a) Two cells and the gain-guided partition, identified by color. (b) The exact global optimum on the induced 21-qubit patch, the cap-eight upper bound, three certified lower bounds, and the weak-noise quadratic asymptote. (c) Bounds on the 127-qubit layout. Overhead ratios use independent PEC within each noise setting. The numerical figures were generated with AI-assisted code.}
+\end{figure*}
+
+\subsection{Block cap and heterogeneous rates}
+
+Figure~\ref{fig:scaling} compares block caps \(2,4,6,8,12,16\). At cap eight a size-balanced tie-breaker retains 104 of 144 edges, compared with 93 for the earlier largest-first tie-breaker. It eliminates the 19 singleton blocks of that earlier partition. At \(\tau=0.05\), the ratio falls from \(0.097880\) to \(0.075955\), a \(13.2\)-fold reduction from the independent baseline. Below girth, the run is a comparison of forest partitions. A larger cap permits a complete cell but does not force one. At cap 12, unseeded agglomeration closes no cell, whereas seeding six disjoint cells closes all six and further reduces the ratio from \(0.062530\) to \(0.057877\). The seed also captures more edges, so this difference cannot be attributed uniquely to cycle closure. At cap 16, the corresponding ratios are \(0.051573\) and \(0.050232\). The measured times include matching, partitioning, spectrum construction, and one cost evaluation. The runs do not include circuit sampling.
+
+\begin{figure*}[t]
+ \includegraphics[width=\textwidth]{heavy_hex_scaling.pdf}
+ \caption{\label{fig:scaling}Block cap versus sampling cost and elapsed preprocessing time on the full layout at \(\tau=0.05\). Gain-guided timing shows the median of five serial runs, and the cell-seeded timing is an illustrative single run per cap. Cell seeding is shown only when the cap allows a full twelve-site cell.}
+\end{figure*}
+
+To test weighted matching, assign local and pair rate multipliers from independent lognormal draws with underlying log-standard deviations 0.65 and 0.90, respectively. We clip multipliers to \([0.25,4]\) and round to \(10^{-6}\). The fixed seed and realized rates are included. This synthetic stress test models a broad positive distribution with hot sites and links. The horizontal variable \(\tau\) scales all multipliers together; it is not a device calibration.
+
+In Fig.~\ref{fig:hetero}, at \(\tau=0.05\) on the full layout, maximum cardinality matches 54 pairs and gives ratio \(0.12869\). The maximum-weight matching selects 51 pairs and improves the ratio to \(0.06258\). Gain-guided blocks capture 105 edges at a ratio of \(0.01190\). The absolute independent cost here is \(5.44\times10^{30}\). At \(\tau=0.004\), the heterogeneous full-layout independent factor is \(287.7\), with ratios \(0.9842\), \(0.9784\), and \(0.9630\) for the same three methods. The heterogeneity study on the 21-qubit patch also reaches moderate absolute costs. At \(\tau=0.02\), the independent factor is \(100.7\), and the block factor is \(87.5\). At \(\tau=0.05\) they are approximately \(1.017\times10^5\) and \(5.000\times10^4\), respectively.
+
+\begin{figure*}[t]
+ \includegraphics[width=\textwidth]{heavy_hex_heterogeneity.pdf}
+ \caption{\label{fig:hetero}Heterogeneous synthetic rates on the archived topology. (a) Absolute overheads for a 21-qubit patch, with the full inverse available as a reference. (b) Relative overhead bounds for the 127-qubit layout. Both matchings use the same rate realization. The cardinality matching uses an ordering independent of those rates.}
+\end{figure*}
+
+\subsection{Two-site fusion for general Pauli noise}
+
+We also evaluate Eq.~\eqref{eq:pauli-matching} on the 127-qubit layout with all three Pauli generators per site and all nine pair generators per link. We compare synthetic \(Z\)-biased, heterogeneous anisotropic, and isotropic rates. For the biased and isotropic cases, every site and edge has unit total rate mass. The biased case assigns most of that mass to \(Z\) or \(ZZ\), whereas the isotropic case divides it equally across the applicable axes. The heterogeneous model uses clipped lognormal site and edge totals with independently varied anisotropic axis weights. We separately renormalize site and edge totals so that all three models have \(W=271\). Every realized rate is included in the data.
+
+Table~\ref{tab:heavy-pauli} reports the absolute site-only baseline and the incremental reduction from cross-qubit fusion. A length-16 Walsh transform gives the full fused cost on every link. A maximum-weight matching then selects the pair blocks, and an independent bipartite min-cost flow calculation checks its objective. The six model-time combinations were evaluated in subsecond serial runs on the reference workstation. Direct signed Pauli convolution checks the local Walsh coefficients and both compiled decompositions on 18 two- and three-qubit instances. On the full layout these are achievable costs in the specified sampling class. The full inversion optimum is bounded above by the matching cost.
+
+\begin{table}[b]
+ \caption{\label{tab:heavy-pauli}General Pauli noise on the 127-qubit layout. Matching uses all 15 generators inside each selected pair. \(\Gone\) is the absolute site-only overhead.}
+ \begin{ruledtabular}
+ \begin{tabular}{lrrrr}
+ Model & \(t\) & \(\Gone\) & \(\Gone/\Gind\) & \(\Gamma_{\cal M}/\Gone\)\\
+ \hline
+ \PauliMatchingRows
+ \end{tabular}
+ \end{ruledtabular}
+\end{table}

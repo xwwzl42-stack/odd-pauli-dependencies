@@ -1,0 +1,280 @@
+\documentclass[aps,prx,reprint,longbibliography,amsmath,amssymb]{revtex4-2}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Odd Pauli Dependencies and the Cost of Quantum Error Cancellation},pdfauthor={H.T, ChatGPT, Gemini}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Gaug}{\widetilde G}
+\newcommand{\gind}{\gamma_{\mathrm{ind}}}
+\newcommand{\Gind}{\Gamma_{\mathrm{ind}}}
+\newcommand{\Gone}{\Gamma_{1\mathrm{q}}}
+\newcommand{\PE}{P_{\mathrm{err}}}
+\newcommand{\Wcross}{W_{\mathrm{cross}}}
+\newtheorem{theorem}{Theorem}
+\AddToHook{env/thebibliography/begin}{\raggedright\interlinepenalty=10000\relax}
+\input{manuscript_data}
+
+\begin{document}
+\title{Odd Pauli Dependencies and the Cost of Quantum Error Cancellation}
+\author{H.T}
+\affiliation{Independent Researcher}
+\author{ChatGPT}
+\noaffiliation
+\author{Gemini}
+\noaffiliation
+\date{November 30, 2026}
+\begin{abstract}
+Independent quasiprobability sampling can waste shots when several inverse histories produce the same Pauli correction with opposite signs. We characterize this cancellation for any Pauli--Lindblad channel. The normalized optimal cost is the optimal bias for inferring the parity of a binary fault history from its Pauli label. Odd dependencies determine when independent sampling is suboptimal and set the first weak-noise savings. The largest total rate anticommuting with a Pauli sets the strong-noise exponent. A single-qubit fusion baseline isolates the savings due to cross-qubit dependencies. For mixed local and paired dephasing, an augmented graph gives efficient cut bounds and guides bounded-size fusion on a heavy-hex layout. Exact benchmarks on 21 qubits, certified bounds on 127 qubits, and Born-shot simulations distinguish relative sampling gains from absolute costs. A shared rate error produces identical bias across exact decompositions, while fusion reduces their second moment. Clifford propagation can expose dependencies before local fusion.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Probabilistic error cancellation (PEC) uses signed random corrections to recover ideal expectation values from noisy circuits~\cite{temme,endo}. Sparse Pauli--Lindblad generators describe local and correlated noise and admit an efficient sampler for individual inverse factors~\cite{berg,wocjan}. Independent sampling discards a potentially important relation among the factors. Distinct Pauli histories can give the same physical correction, and their opposite signs can cancel. Scheiber \textit{et al.} showed that Clifford propagation and merging such histories can reduce the cost~\cite{scheiber}. Signed-channel decomposition theory determines the optimal cost once the merged inverse is given~\cite{jiang,regula}.
+
+We study the structure of a single Pauli--Lindblad layer, which can also be the effective layer obtained after Clifford propagation. The kernel of the binary generator matrix tells whether histories with a common label can disagree in parity. Its shortest odd dependencies determine the leading reduction. The strong-noise limit is set by the largest anticommuting rate, and its prefactor measures degeneracy among maximizing Pauli characters. This leads to separate accounting for cancellations that are possible on one qubit and those that require coupling qubits.
+
+For \(Z\) and \(ZZ\) noise, a reference vertex turns the binary map into graph incidence. A graph whose hardware couplings are bipartite can then contain augmented triangles. These small relations suggest matching and bounded-size block compilers, and they lead to a minimum-cut lower bound on the optimum. We examine the gap left by these local compilers, quantify their classical preprocessing cost, and model their performance at both moderate and prohibitive absolute PEC overheads. Throughout, an overhead refers to the signed estimator's second-moment factor for the specified inverse and measurement model.
+
+\section{Binary dependency theory}
+
+Let \(p_j=(x_j,z_j)\in\F^{2n}\) label a nonidentity \(n\)-qubit Pauli \(P_j\) up to phase, and let \(B\) be the binary matrix of these columns. We omit zero-rate terms and combine repeated labels by summing their rates. In this convention there are at most \(3n+9|E|\) possible one- and two-qubit terms on graph \(G=(V,E)\). The theorem applies to any finite collection, including terms of larger support. With \(\Ad_P(\rho)=P\rho P^\dagger\) we use
+\begin{equation}
+ {\cal N}_t=\exp\!\left[t\sum_j w_j(\Ad_{P_j}-{\cal I})\right].
+ \label{eq:channel}
+\end{equation}
+Write \(W=\sum_jw_j\) and \(q_j=(1-e^{-2tw_j})/2\).
+All Pauli conjugations commute even if the underlying unitaries anticommute, since conjugation removes phases. We define \(\gamma\) as the minimum real \(\ell_1\) cost of an exact representation of \({\cal N}_t^{-1}\) by completely positive trace-preserving branches. Writing \(\Gamma=\gamma^2\), independent sampling gives \(\gind=e^{2tW}\) and \(\Gind=e^{4tW}\).
+
+\begin{theorem}
+Let independent bits \(A_j\) have success probabilities \(q_j\), and define \(S=BA\) and \(H=|A|\bmod 2\). At every finite \(t\),
+\begin{align}
+ a_s &= e^{2tW}\E[(-1)^H{\bf1}_{S=s}],\qquad
+ \gamma=\sum_s|a_s|, \label{eq:inverse}\\
+ R(t)&:=\gamma/\gind=1-2\PE(t),\qquad
+ \Gamma/\Gind=R(t)^2, \label{eq:parity}
+\end{align}
+where \(a_s\) is the inverse Pauli coefficient and \(\PE\) is the minimum probability of predicting \(H\) incorrectly from \(S\). For \(t>0\), independent sampling is optimal exactly when
+\begin{equation}
+     {\bf 1}\in\operatorname{row}(B)
+     \quad\Longleftrightarrow\quad
+     \ker B\subseteq{\bf 1}^{\perp}.                 \label{eq:even}
+\end{equation}
+In this case the kernel contains only even-weight words.
+If the shortest odd word in \(\ker B\) has length \(g\), put \(k=(g+1)/2\). Let \(\mathcal A_k\) be the distinct \(k\)-subsets of the supports of all minimum-weight odd words. For fixed support and rates,
+\begin{equation}
+ 1-R(t)=2t^k\sum_{A\in\mathcal A_k}\prod_{j\in A}w_j+O(t^{k+1}).
+ \label{eq:girth}
+\end{equation}
+\end{theorem}
+
+The inverse factor of generator \(j\) is \(e^{2tw_j}[(1-q_j){\cal I}-q_j\Ad_{P_j}]\). Expanding the product gives Eq.~\eqref{eq:inverse}. Its normalized Choi operator is diagonal in the orthonormal Pauli Bell basis. It has trace norm \(\sum_s |a_s|\), a lower bound on every exact signed representation because each physical branch has normalized Choi trace norm one. Applying the Pauli expansion realizes the lower bound~\cite{jiang,regula}. On each \(S=s\) the sign of the larger parity mass is the optimal decoder, giving Eq.~\eqref{eq:parity}. These histories are classical variables in the inverse expansion.
+
+If \(\ker B\) has an odd word, it and the empty history both have positive weight and label zero, so independent sampling is strictly suboptimal. Otherwise parity is constant on every syndrome fiber. The row-space condition follows by binary orthogonality. For the expansion, take minimum-size representatives of each parity in a fiber. Their symmetric difference has odd weight at least \(g\), so the larger minimum is at least \(k\). Equality requires disjoint representatives partitioning an odd word of size \(g\). Conversely, a \(k\)-subset of that word and its complement give a fiber with minima \(k\) and \(k-1\). The larger minimum contributes the minority probability for sufficiently small \(t\), giving Eq.~\eqref{eq:girth}. Each contributing history is counted once, including those contained in more than one minimum odd word. Appendix~\ref{app:limits} gives further details.
+
+\subsection{Strong-noise spectrum}
+
+Let \(L=\operatorname{im}B\) have rank \(r\). For Pauli \(Q\) with label \(q\), define \(\chi_q(s)=(-1)^{[q,s]}\) by the binary symplectic form \([q,s]=x_q\cdot z_s+z_q\cdot x_s\). These characters exhaust \(\widehat L\). The inverse spectrum is
+\begin{align}
+ \widehat a(q)&=e^{2t C(q)},&
+ C(q)&=\sum_{j:\,[q,p_j]=1} w_j ,\nonumber\\
+ M_*&=\max_q C(q),&
+ e^{2tM_*}&\le\gamma(t)\le 2^{r/2}e^{2tM_*}.
+ \label{eq:spectral}
+\end{align}
+The inequalities follow from \(\|\widehat a\|_\infty\le\|a\|_1\) and Parseval with the inverse transform normalized by \(2^{-r}\). In particular \(\lim_{t\to\infty}t^{-1}\log\Gamma=4M_*\). The prefactor for \(\gamma\) is the inverse-Fourier \(\ell_1\) norm of the indicator of maximizing characters. It equals one if and only if those characters form an affine space. A unique maximizing character guarantees exact finite-time saturation once the subleading modes are small enough. Appendix~\ref{app:limits} proves these statements and the unrestricted-graph hardness consequence.
+
+\subsection{Savings beyond single-qubit fusion}
+
+When \(X_v,Y_v,Z_v\) all occur, the three terms already form an odd dependency on site \(v\). For an unbiased cross-qubit comparison, define \(\gamma_{1\mathrm{q}}\) by fusing all local terms at each site and sampling the two-qubit terms independently. Its squared cost is \(\Gone\). It is a feasible exact inverse, so \(\Gamma\le\Gone\le\Gind\).
+
+With distinct, nonzero labels, every three-term dependency is a triple \(T=\{i,j,k\}\) with \(p_i+p_j+p_k=0\). Any pair belongs to at most one such triple. Consequently the \(t^2\) coefficient after normalizing by the one-qubit baseline is
+\begin{align}
+ -\log(\Gamma/\Gone)&=4t^2\sum_{T\ {\rm cross}}\sum_{\{i,j\}\subset T}
+                         w_iw_j+O(t^3).\label{eq:cross}
+\end{align}
+The sum omits triples confined to a single site. If no cross-qubit triple occurs the displayed coefficient is zero. Relations such as \(X_u,Z_v,X_uZ_v\) mix local and pair generators. The relation \(X_uX_v,Y_uY_v,Z_uZ_v\) uses pair generators alone. For a strong \(Z\) bias, the \(Z\)-only triples retain their coefficient, and all other triples contain at least two labels with an \(X\) or \(Y\) component by linear closure of the \(Z\)-only subspace. If their rates are \(O(\eta)\), their combined \(t^2\) coefficient is \(O(\eta)\) on any fixed graph. The number of such triples can offset this rate suppression at finite bias.
+
+Table~\ref{tab:general} gives a complete two-qubit example with all 15 generators. The biased case assigns rates 1 to \(ZI,IZ,ZZ\) and 0.08 to the other terms. A heterogeneous deterministic rate vector in the source represents anisotropy. Rates equal one in the isotropic case. For that case the inverse has one Fourier mode of value 1 and 15 modes of value \(e^{16t}\). Thus \(\gamma=(15e^{16t}-7)/8\), an independent check of the full transform. A direct dense superoperator matrix exponential and Choi calculation on one, two, and three qubits agree with inverse Fourier transformation and signed Pauli convolution to \(2.5\times10^{-15}\) across the verification cases.
+
+\begin{table}[b]
+\caption{\label{tab:general}Exact costs for two-qubit fusion at \(t=0.05\). The final two columns give the \(t^2\) coefficients in the complete cross-qubit reduction and its \(Z\)-only contribution.}
+\begin{ruledtabular}
+\begin{tabular}{lrrrr}
+ Model & \(\Gone/\Gind\) & \(\Gamma/\Gone\) & Cross & \(Z\) only\\
+ \hline
+ \(Z\)-biased & 0.9969 & 0.9513 & 23.8784 & 12.00\\
+ Anisotropic & 0.9782 & 0.7715 & 160.1104 & 14.22\\
+ Isotropic & 0.9484 & 0.5709 & 396.0000 & 12.00
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+For general sparse noise a block \(B_i\) of \(b\) qubits fuses all generators supported entirely inside it. Its exact cost is computable by a Walsh transform of length \(2^{r_i}\) on the span of its Pauli labels, where \(r_i\le 2b\). In particular, a two-qubit block covers the 15-generator problem in Table~\ref{tab:general}. Sampling each block inverse and each remaining cross-block term gives an exact global inverse with product norm. Let \(\gamma_{1\mathrm q}(u)\) be the on-site cost, \(\gamma_{2\mathrm q}(u,v)\) the fused pair cost, and \(W^{\rm pair}_{uv}\) the sum of the rates of terms supported on both sites. For a matching \({\cal M}\), the nonnegative log gains and resulting cost are
+\begin{align}
+ \pi_{uv}
+ &=\log\frac{\gamma_{1\mathrm q}(u)\gamma_{1\mathrm q}(v)
+                  e^{2tW^{\rm pair}_{uv}}}{\gamma_{2\mathrm q}(u,v)},\\
+ \frac{\Gamma_{\cal M}}{\Gone}
+ &=\exp\!\left[-2\sum_{uv\in{\cal M}}\pi_{uv}\right].
+ \label{eq:pauli-matching}
+\end{align}
+The site-only baseline multiplies the on-site norms and the independent norms of all edge factors. Each matched edge replaces the two site norms and its pair factors with its fused pair norm. Because a matching uses each vertex at most once, its savings multiply. Maximizing the sum of gains gives the best cost among such matchings.
+
+\section{Mixed dephasing and augmented graphs}
+\label{sec:graphs}
+
+Let \(h_v\ge0\) be the rate of \(Z_v\) and \(w_{uv}>0\) that of \(Z_uZ_v\) on the physical coupling graph \(G\). Introduce a reference vertex 0, with an edge \(0v\) whenever \(h_v>0\). Each augmented edge label is its incidence column projected to the physical vertices. Projection is injective on the even boundary space because the reference bit is the sum of the physical bits. The reference carries no physical qubit. The kernel is precisely the augmented cycle space. Independent sampling is optimal exactly on bipartite \(\Gaug\) at \(t>0\).
+
+In bipartite physical \(G\), that criterion means that the sites of positive \(h_v\) in each physical component all lie in one color class. Otherwise the shortest odd cycle is a shortest odd physical path between two positive-rate sites, closed by two reference edges. In particular, a physical edge \(uv\) with positive \(h_u,h_v\) forms an augmented triangle. If \(G\) is triangle free, these are the only triangles, and
+\begin{equation}
+ 1-R(t)=2t^2\!\!\!
+ \sum_{\substack{uv\in E\\h_uh_v>0}}
+ [h_uh_v+w_{uv}(h_u+h_v)]+O(t^3).                    \label{eq:mixedweak}
+\end{equation}
+Since two distinct triangles share at most one edge, the pairs in this equation require no deduplication. The case of isolated local dephasing reduces to a star and recovers the known tensor-product result~\cite{takagiLocal}.
+
+For \(Z/ZZ\), one may label Pauli characters by bits \(x_v\) indicating \(X\) or \(Y\) and fix \(x_0=0\). Then
+\begin{align}
+ C(x)&=\sum_v h_vx_v+\sum_{uv\in E}w_{uv}[x_u\ne x_v],&
+ M&=\max_x C(x),                                      \label{eq:cut}
+\end{align}
+with bracket denoting an indicator. This is an augmented MaxCut, or equivalently an antiferromagnetic Ising model with fields for the spectrum \(e^{2t C(x)}\). Its role here is a fixed, known-channel spectrum. This differs from statistical-mechanical robustness thresholds under imperfect characterization of random circuits~\cite{niroula}.
+
+If the physical graph is bipartite with colors \(\eta_v\), use \(y_v=x_v\oplus\eta_v\). The deficit becomes
+\begin{equation}
+ W-C(x)=\sum_{uv}w_{uv}[y_u\ne y_v]+\sum_v h_v[y_v=\eta_v]. \label{eq:mincut}
+\end{equation}
+This is a minimum source--sink cut with \(y=0\) on the source side~\cite{kolmogorov}. The pair edges have capacities \(w_{uv}\). A site of color 0 is linked to the sink with capacity \(h_v\), and color 1 to the source. Writing \(\kappa=W-M\), the spectral lower bound on the overhead ratio is \(e^{-4t\kappa}\). For arbitrary Pauli noise there is no such bipartite gauge shortcut in general. Even the restricted \(Z/ZZ\) problem includes NP-hard MaxCut on unrestricted physical graphs (Appendix~\ref{app:limits}).
+
+\section{Local compilation and finite-noise certificates}
+
+For a dephasing triangle with rates \((h_u,h_v,w_{uv})\), let \(\lambda_j=e^{-2tw_j}\) for its three edges. The normalized four-term inverse has cost
+\begin{equation}
+ R_\triangle=\max\!\left\{\max_j\lambda_j,\,
+           \frac{\sum_j\lambda_j-\prod_j\lambda_j}{2}\right\}. \label{eq:triangle}
+\end{equation}
+Disjoint paired sites draw on each local generator at most once. The maximum-weight matching, with profit \(-\log R_\triangle\) on each physical edge, is optimal among those triangle groupings~\cite{edmonds}. For uniform rates a maximum-cardinality matching suffices.
+
+In a bipartite graph with a matching of size \(m\) saturating the smaller color class, suppose the rates are uniform and \(0<h\le w\). Each matched triangle incurs uncut weight at least \(h\). Assigning \(x_v=1\) on the larger side cuts every physical link and leaves exactly \(mh\) uncut. Thus \(\kappa=mh\). Formula~\eqref{eq:triangle} gives \(R_\triangle\sim e^{-2th}\) at \(h<w\) and \(R_\triangle\sim(3/2)e^{-2th}\) at \(h=w\). Matching attains the optimal strong-noise exponent, and at \(h<w\) its norm divided by the global optimum tends to one at fixed graph. On any bounded-degree family with a linear number of physical edges, ordinary maximal matchings already give an exponential-in-size reduction from independent sampling at fixed positive uniform rates.
+
+\subsection{Gain-guided blocks}
+
+For any partition \(\mathcal B\), write \(R(B_i)\) for the cost of exactly fusing a block divided by the independent norm of its internal factors. Across blocks the remaining terms are sampled independently. The implementable overhead ratio is \(\prod_{B_i\in\mathcal B}R(B_i)^2\). Composing exact local inverse factors proves that the merge gain
+\begin{equation}
+ \Delta_{ij}=\log R(B_i)+\log R(B_j)-\log R(B_i\cup B_j)
+ \label{eq:gain}
+\end{equation}
+is nonnegative. At weak noise in the triangle-free mixed dephasing model, the \(t^2\) coefficient of \(\Delta_{ij}\) is twice the sum of \(h_uh_v+w_{uv}(h_u+h_v)\) over newly internal edges with positive local endpoints. The \(t^2\) coefficient of \(-\log(\Gamma/\Gind)\) for a block scheme is four times the same sum restricted to its internal edges. In the experiments we use this weighted leading gain and favor smaller combined blocks in a tie. For dephasing the Fourier table of each block has length at most \(2^b\), so its transform takes \(O(b2^b)\) arithmetic operations.
+
+Below the physical girth, the induced graph on any block is a forest. A partition of \(n\) vertices into blocks of at most \(b\) then has at most \(n-\lceil n/b\rceil\) internal edges. At \(b=8\) on the 127-qubit layout this bound is 111. A merge of two connected blocks under this cap cannot internalize two physical links without creating a cycle. A merge rule based only on the number of newly internal links therefore relies entirely on how it breaks ties. We benchmark the earlier largest-first tie-breaker and a size-balanced rule, document the internal edge and cell counts, and report measured preprocessing time separately from the deterministic costs.
+
+\subsection{Bounds at finite noise}
+\label{sec:finite}
+
+The spectral certificate \(e^{-4t\kappa}=1-4t\kappa+O(t^2)\) departs linearly from one. For distinct generators, the optimal overhead departs no faster than quadratically. This explains the loose spectral certificate in the weak-noise regime. Two additional bounds help separate that gap from the quality of a particular compiler.
+
+First, let \(W_{\rm cross}\) be the total rate of the omitted cross-block terms. Composing the full inverse with their forward channel gives the inverse of the product of internal channels. The forward channel is physical, and the internal cost factors on disjoint blocks because the Pauli coefficient lists tensor multiply. Thus
+\begin{equation}
+ e^{-4tW_{\rm cross}}\prod_{B_i}R(B_i)^2
+ \ \le\ \Gamma/\Gind\ \le\ \prod_{B_i}R(B_i)^2 .
+ \label{eq:deletion}
+\end{equation}
+Any tested partition gives a certificate, and the largest lower bound can be used independently of the choice of sampler.
+
+Second, as Eq.~\eqref{eq:inverse} implies, any deterministic parity predictor \(f(s)\in\{-1,1\}\) yields
+\begin{equation}
+ \Gamma/\Gind\ge \big|\E[(-1)^H f(S)]\big|^2 .
+ \label{eq:witness}
+\end{equation}
+On the dephasing graph let \(G[s]\) be the subgraph induced by the marked sites, and \(D_2(s)\) its sites of induced degree two. We use
+\begin{equation}
+ f(s)=(-1)^{|s|+|E(G[s])|+|D_2(s)|+|E(G[D_2(s)])|}.
+ \label{eq:decoder}
+\end{equation}
+It is correct on zero- and one-generator histories. On triangle-free hardware with positive local rates at all sites, it fails at order \(t^2\) only on the three two-generator subsets of each augmented triangle. Its lower bound therefore matches the exact \(t^2\) coefficient. The expectation contracts as a tensor network over the physical graph (Appendix~\ref{app:decoder}). The numerical comparison also shows the quadratic asymptote of the exact result as a guide, with no certification claim for that curve.
+
+\input{benchmarks}
+
+\begin{figure*}[t]
+ \includegraphics[width=\textwidth]{pec_monte_carlo.pdf}
+ \caption{\label{fig:monte}Born-shot simulation of PEC on a 10-qubit ladder. (a) Mean estimates of three \(X\)-basis Pauli observables in the correctly calibrated model. (b) Observed MSE for \(X^{\otimes10}\) at three rate error scales. Uncertainties and theoretical predictions are recorded in the source table.}
+\end{figure*}
+
+\section{Circuit use and model mismatch}
+\label{sec:robust}
+
+If a sequence of Clifford gates follows a noise layer, conjugating its generators by the corresponding gate suffix gives a Pauli--Lindblad layer at the output, with rates unchanged before merging identical labels. This is the propagation step established in Ref.~\cite{scheiber}. Our dependency analysis applies inside the resulting layer. The binary framework still applies when propagated generators have grown in support, but the graph shortcut requires one- and two-site \(Z\)-type labels and the local algorithm exploits small support. Commuting diagonal gates provide a separate exact aggregation case for \(Z/ZZ\) noise. A sequence of \(R_Z\), \(R_{ZZ}\), or CZ gates can be treated this way across a diagonal segment. Noncommuting mixers require their own treatment.
+
+For identical per-layer rates, correcting \(D\) layers individually raises the one-layer overhead ratio to the \(D\)th power. It also exponentiates the absolute costs. On the 127-qubit layout with 271 active generators, equal \(\tau_1=0.004\) and \(D=25\) give independent overhead \(e^{108.4}\), far outside a modest shot budget. When all layers commute, the aggregated inverse uses \(R(D\tau_1)^2\) on the same independent baseline. A smaller causal subgraph can have a moderate absolute factor~\cite{tran}. For instance, the 21-qubit patch has 43 generators and \(D=10\), \(\tau_1=0.005\) gives \(\Gind=e^{8.6}\). With the same cap-eight partition, layerwise fusion gives ratio \(0.94844\) while aggregating a commuting segment gives \(0.63788\). A full circuit and target observable determine the actual light cone and the relevant generators.
+
+Now fix true rates \(w\) and learned rates \(\hat w\), and suppose each exact decomposition implements the same modeled inverse \(\widehat{\cal N}^{-1}\) with ideal corrections. Every scheme has the same mean on the true noisy state. For a Pauli target with ideal mean \(\mu\), the common mean is
+\begin{align}
+ \mu_{\rm mit}
+  &=\mu\exp\!\left[-2t\sum_{j:[q,p_j]=1}(w_j-\hat w_j)\right],
+  \label{eq:bias}\\
+ |\mu_{\rm mit}-\mu|
+  &\le |\mu|\left[\exp\!\left(2t\sum_{j:[q,p_j]=1}|w_j-\hat w_j|\right)-1\right].
+  \nonumber
+\end{align}
+For binary Born outcomes and sign-reweighted sampling, a shot has squared magnitude exactly \(\Gamma_{\rm scheme}\). The variance is therefore \(\Gamma_{\rm scheme}-\mu_{\rm mit}^2\). This identity predicts a variance ratio close to the overhead ratio when \(\mu_{\rm mit}^2\) is small relative to the second moments, and gives the exact correction elsewhere. When averaging \(N\) shots, subtracting the two MSEs for exact representations of the same modeled inverse cancels their common squared bias. Their difference is just the difference of their second moments divided by \(N\).
+
+A distinct statement holds for branch implementation errors. If \(\|\widetilde{\cal C}_j-{\cal C}_j\|_\diamond\le\epsilon_j\), the implemented signed map differs from the modeled inverse by at most \(\sum_j|a_j|\epsilon_j\) in diamond norm. A uniform bound \(\epsilon\) gives the worst-case stability factor \(\gamma\epsilon\). If the physical correction depends only on the net Pauli label, regrouping the same signed coefficients still gives identical means. History-dependent errors can produce different means, and the diamond-norm bound does not guarantee a strict bias reduction for any particular model.
+
+\input{circuit_results}
+
+\section{Discussion}
+
+Odd dependencies provide an exact organizing principle for the cost of PEC on a fixed Pauli--Lindblad channel. The onset and spectral limits apply to any support. The graph specialization identifies when two-local effects add savings beyond single-qubit fusion, and makes several computational certificates practical. Leaving out either the single-qubit baseline or the absolute overhead could obscure what a hardware-scale comparison establishes. The current numerical studies use a pinned topology and synthetic rates, and their physical conclusions are conditional on that model. Experimental validation would require learned generator rates, realistic correction errors, and observable-specific circuits and shot budgets.
+
+\section*{Data availability}
+The source bundle includes the pinned topology, full rates and seeds, figures, numerical tables, and independent verification scripts. Deterministic simulation outputs are reproducible without hardware or network access once dependencies are installed. Machine timing is reported separately.
+
+\section*{AI use disclosure}
+H.T is the human author and repository maintainer. ChatGPT contributed to derivations, implementation, verification, figures, and drafting through OpenAI Codex. Gemini contributed manuscript reviews and revision suggestions. Alternative calculations and separate model runs were used for cross-checking. We welcome independent reproduction and technical review through
+\href{https://github.com/xwwzl42-stack/odd-pauli-dependencies/issues}{GitHub Issues}
+and proposed changes to the manuscript, code, or data through
+\href{https://github.com/xwwzl42-stack/odd-pauli-dependencies/pulls}{pull requests}.
+
+\appendix
+\section{Weak and strong limits}
+\label{app:limits}
+
+For a fiber \(S=s\) and \(h\in\F\), let \(k_h(s)\) be the least history weight in parity class \(h\), or \(+\infty\) if it is absent. Every history \(A\) has probability
+\(t^{|A|}\prod_{j\in A}w_j+O(t^{|A|+1})\). When both classes are present, their minima have different parity, so the class of larger minimum is the minority for sufficiently small \(t\). If \(A,B\) realize the two minima, then \(A\triangle B\) is an odd word of the kernel and
+\[
+ g\le |A\triangle B|\le k_0(s)+k_1(s)\le 2\max_h k_h(s)-1 .
+\]
+Equality at the smallest possible larger minimum \(k\) partitions a minimum odd word into disjoint subsets of sizes \(k,k-1\). Conversely any such partition must realize these two minima by the inequalities. Empty classes have no minority mass. Histories are counted once for each full set \(A\), giving Eq.~\eqref{eq:girth}; for an incidence matrix a minimum odd Eulerian subgraph is a shortest odd cycle. If \(R(t)\) is the normalized norm, convolution gives \(R(t+u)\le R(t)R(u)\), so the ratio strictly decreases for nontrivial odd-dependency models at positive times.
+
+Write \(D=\{q\in\widehat L:C(q)=M_*\}\) and let \(\delta>0\) be the gap to the next smaller value. Inverting the spectrum after scaling by \(e^{2tM_*}\) gives
+\begin{equation}
+ \gamma(t)e^{-2tM_*}
+ =\|\mathcal F^{-1}{\bf1}_D\|_1+O(2^{r/2}e^{-2t\delta}).
+ \label{eq:prefactor}
+\end{equation}
+If all cuts maximize, the remainder is zero. Translate \(D\) to contain zero; this multiplies the inverse coefficients by signs. They sum to one and have unit \(\ell_1\) norm exactly when they are nonnegative. Once they are a probability distribution, their modes of value 1 must be characters that are 1 throughout its support, forming a subspace. Conversely a subspace indicator inverts to the uniform distribution on its annihilator. Thus the prefactor is one precisely for affine \(D\). For a unique maximizing character, every inverse coefficient has its sign when \((2^r-1)e^{-2t\delta}<1\), giving exact finite-time equality \(\gamma(t)=e^{2tM_*}\).
+
+The \(Z/ZZ\) specialization includes fixed-\(t\) hardness. Set \(t=1\) and all local rates to zero. Given an unweighted MaxCut instance on \(n\) vertices~\cite{garey}, replace each vertex by \(n\) independent clones and each edge by a complete bipartite graph between clone classes. The new objective divided by \(n^2\) is affine in the fraction of each class on a side. It has a maximum at zero or one for every fraction. Thus the new maximum is \(n^2 M\), and the rank is at most \(n^2\). An additive \(1/2\) approximation to \(\log\gamma\), divided by \(2n^2\), lies within \(\log 2/4+1/(4n^2)<1/2\) of \(M\). Rounding solves MaxCut. This reduction allows high physical degree.
+
+\section{Local formulas and the observable lower bound}
+
+The normalized triangle spectrum is \((p,\lambda_1,\lambda_2,\lambda_3)\), \(p=\prod_i\lambda_i\). Its coefficients are \((p+\sum_i\lambda_i)/4\) for the identity and \((p+2\lambda_i-\sum_j\lambda_j)/4\) for the other labels. The two entries associated with smaller \(\lambda_i\) are nonpositive since \(p\le\min_i\lambda_i\). Summing absolute values gives Eq.~\eqref{eq:triangle}. Exact block compilation samples each block label proportional to the absolute value of its signed coefficient and returns the product sign. Cross-block elementary terms are sampled with independent signed weights. Equal final labels may be fused further, so the product cost is a feasible upper bound.
+
+On a graph with cycle blocks joined by articulation vertices, the block boundary spaces form a direct sum, because a boundary supported on the common vertex alone has even parity and must vanish. Thus the exact costs factor. For a uniform odd cycle of length \(\ell\), equal-boundary histories are complementary and the minority is the larger history. Consequently \(R=1-2\Prb[\mathrm{Bin}(\ell,q)>\ell/2]\). These graph statements apply to the augmented graph when single-qubit terms are present.
+
+For a specified traceless Pauli \(Q\), an estimator on copies of \({\cal N}_t(\rho)\) can measure \(Q\) and rescale by \(e^{2tC(q)}\). Its copy complexity for accuracy \(\epsilon\) at constant confidence is \(O(e^{4tC(q)}/\epsilon^2)\). For the matching lower bound, take \(\rho_\pm=(I\pm2\epsilon Q)/2^n\) for \(0<\epsilon\le1/4\). The noisy states commute and reduce to binary alternatives of bias \(\pm a\) where \(a=2\epsilon e^{-2tC(q)}\); any collective POVM is a stochastic map from their common product eigenbasis. The one-copy divergence is \(a\log((1+a)/(1-a))\le4a^2\). An \(\epsilon\)-accurate estimator at probability \(2/3\) for both states yields a test of variation at least \(1/3\), giving \(N\ge 1/(18a^2)\) by Pinsker's inequality. This is the \(\Omega(e^{4tC(q)}/\epsilon^2)\) bound even on collective measurements, and it uses the fixed-channel copy model of the general distinguishability approach~\cite{takagi,quek}.
+
+\section{Parity witness contraction}
+\label{app:decoder}
+
+To check Eq.~\eqref{eq:decoder} through two faults, two local faults mark two sites and are decoded incorrectly precisely if those sites are adjacent. A local fault and an incident pair fault leave one marked site and therefore give the wrong parity. If they are disjoint, the marked graph is an edge and an isolated vertex or a three-site path, both decoded with even parity. Two pair faults sharing a site leave distinct nonadjacent sites on a triangle-free graph. Disjoint pair faults leave an induced graph on four sites with a perfect matching. The possibilities are two disjoint edges, a four-site path, or a four-cycle, and each yields even parity in Eq.~\eqref{eq:decoder}. The errors at weight two are thus exactly the two-local pair and the two local-plus-incident-pair histories in each augmented triangle. Because all \(h_v>0\), these give the coefficient of Eq.~\eqref{eq:mixedweak}. Consequently the certificate and the true optimal overhead ratio have the same \(t^2\) coefficient.
+
+Write \(b_e\) for the pair-history bit and \(\ell_v=s_v\oplus\bigoplus_{e\ni v} b_e\) for the implied local-history bit. Set \(d_v=s_v{\bf1}[\sum_{u\sim v} s_u=2]\). In the witness sum \(H-|s|=\sum_e b_e\bmod 2\). Each edge contributes \(\Prb(b_e)(-1)^{b_e+s_us_v}(1-2d_ud_v)\). Each vertex contributes \(\Prb(\ell_v)(-1)^{d_v}\). To contract, expand the last edge factor in an auxiliary bit \(z_e\). A tensor leg carries \((s_u,s_v,b_e,z_e)\), where \(z_e=1\) is allowed only at \(s_u=s_v=1\); this leaves ten leg states. Vertex tensors enforce consistent syndrome bits and the required \(d_v\)'s for each incident \(z_e=1\). Summation in the hardware coordinate order uses at most six frontier edges for the full layout. The cost of this contraction depends on the frontier width rather than the total number of qubits. The code checks the expectation against independent rational Pauli convolution on small graphs.
+
+\clearpage
+\bibliography{references}
+\end{document}
